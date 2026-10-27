@@ -32,8 +32,9 @@ function curly_testimonials_post_type_key() {
  * WP_Query still find them by post type, and `show_in_rest` keeps them
  * available to Oxygen 6 dynamic data and the MCP agent.
  *
- * `page-attributes` is what exposes the Order field, so `menu_order` drives
- * display order in the admin list and in every loop.
+ * Ordering is not this plugin's job: Post Types Order writes `menu_order` from
+ * its drag-and-drop list, and loops read that column explicitly. `page-attributes`
+ * is deliberately not enabled so the editor shows no second ordering control.
  */
 function curly_testimonials_register_cpt() {
 	$key = curly_testimonials_post_type_key();
@@ -75,7 +76,7 @@ function curly_testimonials_register_cpt() {
 		'hierarchical'        => false,
 		'menu_icon'           => 'dashicons-format-quote',
 		'menu_position'       => 26,
-		'supports'            => array( 'title', 'editor', 'page-attributes' ),
+		'supports'            => array( 'title', 'editor' ),
 		'capability_type'     => 'post',
 		'map_meta_cap'        => true,
 	);
@@ -89,4 +90,21 @@ function curly_testimonials_register_cpt() {
 	$args = apply_filters( 'curly_testimonials_post_type_args', $args, $key );
 
 	register_post_type( $key, $args );
+}
+
+add_filter( 'enter_title_here', 'curly_testimonials_title_placeholder', 10, 2 );
+
+/**
+ * Tell the editor what the title field is for.
+ *
+ * @param string  $text Placeholder text.
+ * @param WP_Post $post Post object.
+ * @return string
+ */
+function curly_testimonials_title_placeholder( $text, $post ) {
+	if ( $post && curly_testimonials_post_type_key() === $post->post_type ) {
+		return 'Name (e.g. Jane Kolias)';
+	}
+
+	return $text;
 }

@@ -2,7 +2,8 @@
 
 Custom **`testimonial`** post type for Curly Sprout sites. The post title is the
 name the quote is attributed to; the editor holds the quote itself. Ships a
-group taxonomy, menu-order sorting, and a `[curly_testimonials]` shortcode.
+group taxonomy and a `[curly_testimonials]` shortcode; display order comes from
+**Post Types Order** (`menu_order`).
 
 Built for Oxygen 6 Post Loops (including the loop's **Slider** layout), so a
 client can add, edit, reorder and retire testimonials in wp-admin without
@@ -22,8 +23,10 @@ the MCP agent.
 - **Title** = the name (`Jane Kolias`, `Arta and Jerry`).
 - **Editor** = the quote. Include the quotation marks in the content if the
   design shows them; the plugin does not add them.
-- **Order** (`menu_order`) = display order, lowest first.
-- Supports `page-attributes`, which is what exposes the Order field.
+- **Order** = `menu_order`, written by **Post Types Order** when testimonials are
+  dragged into place. This plugin ships no ordering UI of its own; the CPT is
+  enabled in Post Types Order's settings (`edit.php?post_type=testimonial`) and
+  loops read `menu_order` explicitly, so no auto-sort behaviour is needed.
 
 ## Groups
 
@@ -37,11 +40,18 @@ plugin seeds nothing, because group names are site-specific.
 
 ## Ordering
 
-- The admin list sorts by `menu_order`, then title.
-- The **Order** column is sortable.
-- **Quick Edit** exposes the number: hover a row → Quick Edit → set Order →
-  Update. Lower numbers display first.
-- The block editor sidebar also has the standard Order field (Page Attributes).
+Ordering is handled by **Post Types Order**: enable `Testimonials` on its
+settings screen, then drag rows on the Testimonials list. It writes
+`menu_order`, which is what loops sort on.
+
+Keep Post Types Order's **Auto Sort** option off for this post type's sake — it
+applies `menu_order` to *every* front-end query, which is unnecessary here
+because each loop already names its own `orderby=menu_order`, and it adds
+database work to unrelated queries. (It can also push a resource-limited
+account over its CPU limit on loop-heavy pages.)
+
+The block editor shows no Order field on purpose: ordering should happen in one
+place.
 
 ## Editors and Site Admins
 
