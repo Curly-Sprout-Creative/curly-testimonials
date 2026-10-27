@@ -1,0 +1,29 @@
+name: Build and Release Plugin
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build plugin zip
+        run: |
+          mkdir -p dist/curly-testimonials
+          cp -r curly-testimonials.php uninstall.php assets includes vendor dist/curly-testimonials/
+          rm -rf dist/curly-testimonials/vendor/plugin-update-checker/.git
+          cd dist && zip -r curly-testimonials.zip curly-testimonials
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/curly-testimonials.zip
+          generate_release_notes: true

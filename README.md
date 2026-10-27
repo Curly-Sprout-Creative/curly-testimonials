@@ -1,0 +1,135 @@
+# Curly Testimonials
+
+Custom **`testimonial`** post type for Curly Sprout sites. The post title is the
+name the quote is attributed to; the editor holds the quote itself. Ships a
+group taxonomy, menu-order sorting, and a `[curly_testimonials]` shortcode.
+
+Built for Oxygen 6 Post Loops (including the loop's **Slider** layout), so a
+client can add, edit, reorder and retire testimonials in wp-admin without
+opening the builder.
+
+Repo: `Curly-Sprout-Creative/curly-testimonials` (public). Updates flow
+GitHub Release → plugin-update-checker → wp-admin, the same pipeline as
+`curly-events` / `curly-projects` / `curly-site-tools`.
+
+## Post type
+
+`testimonial` — **not public**: no single pages, no archive, no feed, and
+excluded from search and the sitemap. Loops and `WP_Query` still find it by
+post type, and `show_in_rest` keeps it available to Oxygen 6 dynamic data and
+the MCP agent.
+
+- **Title** = the name (`Jane Kolias`, `Arta and Jerry`).
+- **Editor** = the quote. Include the quotation marks in the content if the
+  design shows them; the plugin does not add them.
+- **Order** (`menu_order`) = display order, lowest first.
+- Supports `page-attributes`, which is what exposes the Order field.
+
+## Groups
+
+`testimonial_group` — a hierarchical, admin-only taxonomy (`Home`, `Qigong`,
+`Tuina`, `About`). One testimonial can belong to several groups, so a quote can
+appear on more than one page without being duplicated. No term archives; the
+terms exist for tagging and for loop queries (`&testimonial_group=home`).
+
+Create groups under **Testimonials → Groups** as each site needs them; the
+plugin seeds nothing, because group names are site-specific.
+
+## Ordering
+
+- The admin list sorts by `menu_order`, then title.
+- The **Order** column is sortable.
+- **Quick Edit** exposes the number: hover a row → Quick Edit → set Order →
+  Update. Lower numbers display first.
+- The block editor sidebar also has the standard Order field (Page Attributes).
+
+## Editors and Site Admins
+
+The post type uses the standard `post` capabilities, so anyone who can edit
+posts (Editor, Site Admin) can add, edit, reorder and delete testimonials —
+no Oxygen builder access required. That is the point of the plugin: content
+editing stays in wp-admin, layout stays in the builder.
+
+## Oxygen 6 loop (the usual integration)
+
+1. **Build the card once** as a reusable Component (e.g. "Testimonial Card"):
+   quote text bound to *Post Content*, name bound to *Post Title*.
+2. Add a **Post Loop** element to the page.
+3. Query → **Text** mode:
+   ```
+   post_type=testimonial&posts_per_page=12&orderby=menu_order&order=ASC
+   ```
+   Add `&testimonial_group=home` to restrict to one group.
+4. Repeating item → the Component.
+5. Design → Post → **Padding 0** on all sides (the loop's item wrapper ships a
+   20px padding the card does not want).
+6. For a slider: Design → List → **Layout: Slider**. The loop loads Swiper and
+   emits `.swiper-wrapper` / `.swiper-slide` itself, with pagination and arrow
+   controls under Design → List → Slider.
+
+Do **not** build this loop with `bd-loop` in `html-to-page`: that produces a
+raw-mode loop, and raw mode disables the loop's own slider layout.
+
+## Shortcode
+
+For non-Oxygen templates or one-off placements:
+
+```
+[curly_testimonials]
+[curly_testimonials group="home" limit="4"]
+[curly_testimonials orderby="rand" limit="1" class="quote-band"]
+```
+
+Renders:
+
+```html
+<div class="curly-testimonials">
+  <figure class="curly-testimonial">
+    <blockquote class="curly-testimonial__quote"><p>…</p></blockquote>
+    <figcaption class="curly-testimonial__name">Jane Kolias</figcaption>
+  </figure>
+</div>
+```
+
+| Attribute | Default | Notes |
+|---|---|---|
+| `group` | (all) | Comma-separated group slugs. |
+| `limit` | `0` | Maximum results; `0` = all. |
+| `offset` | `0` | Results to skip. |
+| `orderby` | `menu_order` | Any `WP_Query` orderby (`date`, `title`, `rand`, …). |
+| `order` | `ASC` | `ASC` or `DESC`. |
+| `class` | `curly-testimonials` | Container class (space-separated allowed). |
+| `item_class` | `curly-testimonial` | Per-item class. |
+| `quote_class` | `curly-testimonial__quote` | Blockquote class. |
+| `name_class` | `curly-testimonial__name` | Name element class. |
+| `show_name` | `yes` | `no` hides the attribution. |
+| `name_tag` | `figcaption` | `figcaption`, `cite`, `p`, `span` or `div`. |
+
+The shortcode prints no CSS. Style the classes in the theme/site stylesheet.
+
+## Filters
+
+| Filter | Purpose |
+|---|---|
+| `curly_testimonials_post_type` | Rename the post type key if it collides with another plugin. |
+| `curly_testimonials_post_type_args` | Adjust `register_post_type()` arguments. |
+| `curly_testimonials_taxonomy` | Rename the group taxonomy. |
+| `curly_testimonials_taxonomy_args` | Adjust `register_taxonomy()` arguments. |
+| `curly_testimonials_query_args` | Change the shortcode's `WP_Query` arguments. |
+| `curly_testimonials_shortcode_html` | Replace the rendered markup. |
+
+## Release
+
+Main file `Version:` must match the git tag (`0.1.0` ↔ `v0.1.0`). Then:
+
+```bash
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The Action builds `curly-testimonials.zip` and attaches it to the GitHub
+Release; installed sites see the update through plugin-update-checker.
+
+## Uninstall
+
+Non-destructive by design: testimonials, groups and meta stay in the database
+so re-installing restores everything. No options are stored.
