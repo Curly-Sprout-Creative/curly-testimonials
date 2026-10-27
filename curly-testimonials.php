@@ -3,7 +3,7 @@
  * Plugin Name:       Curly Testimonials
  * Plugin URI:        https://github.com/Curly-Sprout-Creative/curly-testimonials
  * Description:       Custom "testimonials" post type: the post title is the name, the editor holds the quote. Includes a testimonial group taxonomy and a [curly_testimonials] shortcode; display order comes from Post Types Order (menu_order). Built for Oxygen 6 Post Loops, including the loop's Slider layout.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Author:            Curly Sprout Creative
  * License:           GPL-2.0-or-later
  * Text Domain:       curly-testimonials
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'CURLY_TESTIMONIALS_VERSION', '0.1.0' );
+define( 'CURLY_TESTIMONIALS_VERSION', '0.2.0' );
 define( 'CURLY_TESTIMONIALS_FILE', __FILE__ );
 define( 'CURLY_TESTIMONIALS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'CURLY_TESTIMONIALS_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,9 @@ define( 'CURLY_TESTIMONIALS_URL', plugin_dir_url( __FILE__ ) );
  */
 require_once CURLY_TESTIMONIALS_DIR . 'includes/cpt.php';
 require_once CURLY_TESTIMONIALS_DIR . 'includes/taxonomy.php';
+require_once CURLY_TESTIMONIALS_DIR . 'includes/settings.php';
+require_once CURLY_TESTIMONIALS_DIR . 'includes/frontend.php';
+require_once CURLY_TESTIMONIALS_DIR . 'includes/cache.php';
 require_once CURLY_TESTIMONIALS_DIR . 'includes/shortcodes.php';
 
 register_activation_hook( __FILE__, 'curly_testimonials_activate' );

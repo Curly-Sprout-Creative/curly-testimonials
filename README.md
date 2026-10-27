@@ -60,6 +60,39 @@ posts (Editor, Site Admin) can add, edit, reorder and delete testimonials —
 no Oxygen builder access required. That is the point of the plugin: content
 editing stays in wp-admin, layout stays in the builder.
 
+## Display settings
+
+**Testimonials → Settings** (`manage_options`) controls how every testimonial
+slider on the site behaves, so these never need a trip into the builder:
+
+| Setting | Default | Effect |
+|---|---|---|
+| Autoplay | on | Swiper advances on its own; pauses on hover and stops on interaction. |
+| Transition time | `500` ms | Slide animation duration. |
+| Dots | on | Show pagination dots. |
+| Maximum number of dots | `16` | Above this many testimonials the dots are hidden and only the arrows show. |
+
+The plugin reads them in PHP and hands them to a ~1 KB front-end script, which
+adjusts the Swiper instance Oxygen already built for the loop (speed, autoplay,
+`ct-no-dots` on the wrapper). Nothing is duplicated in the element, so the
+builder stays the single source of truth for layout.
+
+## Caching
+
+A testimonial is never a public URL — it only appears inside loops on other
+pages — so a page cache has nothing of its own to expire when one is edited.
+The plugin therefore purges the page cache once per request when a testimonial
+is saved, deleted, or moved between groups, and again when the display settings
+change:
+
+- LiteSpeed: `\LiteSpeed\Purge::purge_all()` (falls back to the
+  `litespeed_purge_all` action).
+- Other caches: hook `curly_testimonials_caches_purged`.
+- Opt out entirely with the `curly_testimonials_purge_caches` filter.
+
+Reordering is already covered: Post Types Order runs its own full purge after
+a drag (it calls LiteSpeed's `purge_all()` itself).
+
 ## Oxygen 6 loop (the usual integration)
 
 1. **Build the card once** as a reusable Component (e.g. "Testimonial Card"):
@@ -127,13 +160,15 @@ The shortcode prints no CSS. Style the classes in the theme/site stylesheet.
 | `curly_testimonials_taxonomy_args` | Adjust `register_taxonomy()` arguments. |
 | `curly_testimonials_query_args` | Change the shortcode's `WP_Query` arguments. |
 | `curly_testimonials_shortcode_html` | Replace the rendered markup. |
+| `curly_testimonials_purge_caches` | Return false to skip the cache purge on testimonial changes. |
+| `curly_testimonials_caches_purged` | Action fired after a purge, for other cache plugins. |
 
 ## Release
 
-Main file `Version:` must match the git tag (`0.1.0` ↔ `v0.1.0`). Then:
+Main file `Version:` must match the git tag (`0.2.0` ↔ `v0.2.0`). Then:
 
 ```bash
-git tag v0.1.0 && git push origin v0.1.0
+git tag v0.2.0 && git push origin v0.2.0
 ```
 
 The Action builds `curly-testimonials.zip` and attaches it to the GitHub

@@ -1,0 +1,9 @@
+/**
+ * Testimonial slider display tweaks driven by the plugin settings.
+ *
+ * Specificity is deliberately doubled on the pagination selector so it wins
+ * against the loop element's own generated rule.
+ */
+.ct-no-dots .swiper-pagination.swiper-pagination {
+	display: none;
+}
