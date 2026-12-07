@@ -23,6 +23,9 @@ the MCP agent.
 - **Title** = the name (`Jane Kolias`, `Arta and Jerry`).
 - **Editor** = the quote. Include the quotation marks in the content if the
   design shows them; the plugin does not add them.
+- **Excerpt** = optional attribution line under the name (`Brightwater Tools`,
+  `Cotton Design`). Leave it empty when the site shows the name only. Bind it
+  with the `post_excerpt` dynamic field.
 - **Order** = `menu_order`, written by **Post Types Order** when testimonials are
   dragged into place. This plugin ships no ordering UI of its own; the CPT is
   enabled in Post Types Order's settings (`edit.php?post_type=testimonial`) and

@@ -76,7 +76,7 @@ function curly_testimonials_register_cpt() {
 		'hierarchical'        => false,
 		'menu_icon'           => 'dashicons-format-quote',
 		'menu_position'       => 26,
-		'supports'            => array( 'title', 'editor' ),
+		'supports'            => array( 'title', 'editor', 'excerpt' ),
 		'capability_type'     => 'post',
 		'map_meta_cap'        => true,
 	);
