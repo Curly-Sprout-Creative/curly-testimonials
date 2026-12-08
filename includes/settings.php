@@ -5,7 +5,9 @@
  * These are presentation defaults for testimonial sliders, not content. They
  * are applied to every slider on the front end by assets/js/slider.js, so a
  * site can change autoplay, transition speed, dot visibility and the dot limit
- * without touching the Oxygen builder.
+ * without touching the Oxygen builder. Quote marks are the one option the
+ * server renders (see curly_testimonials_quotes_css()), because they are added
+ * as generated CSS content around the quote text.
  *
  * @package CurlyTestimonials
  */
@@ -30,6 +32,7 @@ function curly_testimonials_display_defaults() {
 		'transition' => 500,
 		'dots'       => 1,
 		'max_dots'   => 16,
+		'quotes'     => 0,
 	);
 }
 
@@ -49,6 +52,7 @@ function curly_testimonials_get_display_settings() {
 
 	$settings['autoplay']   = $settings['autoplay'] ? 1 : 0;
 	$settings['dots']       = $settings['dots'] ? 1 : 0;
+	$settings['quotes']     = $settings['quotes'] ? 1 : 0;
 	$settings['transition'] = max( 0, (int) $settings['transition'] );
 	$settings['max_dots']   = max( 1, (int) $settings['max_dots'] );
 
@@ -107,6 +111,7 @@ function curly_testimonials_sanitize_display_settings( $input ) {
 		'transition' => min( 10000, max( 0, $transition ) ),
 		'dots'       => empty( $input['dots'] ) ? 0 : 1,
 		'max_dots'   => min( 200, max( 1, $max_dots ) ),
+		'quotes'     => empty( $input['quotes'] ) ? 0 : 1,
 	);
 }
 
@@ -159,6 +164,16 @@ function curly_testimonials_settings_page() {
 					<td>
 						<input type="number" id="ct-max-dots" name="<?php echo esc_attr( CURLY_TESTIMONIALS_DISPLAY_OPTION ); ?>[max_dots]" value="<?php echo esc_attr( (string) $settings['max_dots'] ); ?>" min="1" max="200" step="1" class="small-text" />
 						<p class="description">When a slider has more testimonials than this, the dots are hidden and only the arrows show. Default 16.</p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row">Quote marks</th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( CURLY_TESTIMONIALS_DISPLAY_OPTION ); ?>[quotes]" value="1" <?php checked( 1, $settings['quotes'] ); ?> />
+							Wrap each testimonial in quotation marks
+						</label>
+						<p class="description">Adds typographic “ ” around the quote text on the front end. The marks are never stored in the testimonial, so the editor stays plain text and turning this off leaves every quote untouched. Leave it unticked if your quotes already include their own marks. Applies to anything carrying the <code>curly-testimonial__quote</code> class.</p>
 					</td>
 				</tr>
 			</table>

@@ -2,9 +2,9 @@
 /**
  * Curly Testimonials uninstall.
  *
- * Intentionally non-destructive: testimonial content, its groups and its meta
- * are left in place so re-installing restores everything. No options are
- * stored by this plugin. Clean up manually if a hard removal is ever required.
+ * Intentionally non-destructive: testimonial content, its groups, its meta and
+ * the display settings option are left in place so re-installing restores
+ * everything. Clean up manually if a hard removal is ever required.
  *
  * @package CurlyTestimonials
  */

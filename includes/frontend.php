@@ -49,4 +49,32 @@ function curly_testimonials_enqueue_frontend() {
 		'window.curlyTestimonialsDisplay = ' . wp_json_encode( $payload ) . ';',
 		'before'
 	);
+
+	if ( $settings['quotes'] ) {
+		wp_add_inline_style( 'curly-testimonials', curly_testimonials_quotes_css() );
+	}
+}
+
+/**
+ * CSS that wraps a testimonial quote in typographic quotation marks.
+ *
+ * The marks are generated content beside the words, never stored in the
+ * testimonial, so the editor stays plain text and switching the setting off
+ * leaves every quote untouched. They are drawn on the first and last child of
+ * the quote element (where wpautop has put the words), falling back to the
+ * element itself when it holds bare text.
+ *
+ * The hook is the plugin's quote class — the shortcode's default quote class,
+ * and the class to add to a quote element in an Oxygen loop.
+ *
+ * @return string
+ */
+function curly_testimonials_quotes_css() {
+	$quote = '.curly-testimonial__quote';
+
+	return $quote . '{quotes:"\\201C" "\\201D" "\\2018" "\\2019"}'
+		. $quote . '>:first-child::before{content:open-quote}'
+		. $quote . '>:last-child::after{content:close-quote}'
+		. $quote . ':not(:has(> *))::before{content:open-quote}'
+		. $quote . ':not(:has(> *))::after{content:close-quote}';
 }

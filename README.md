@@ -21,8 +21,9 @@ post type, and `show_in_rest` keeps it available to Oxygen 6 dynamic data and
 the MCP agent.
 
 - **Title** = the name (`Jane Kolias`, `Arta and Jerry`).
-- **Editor** = the quote. Include the quotation marks in the content if the
-  design shows them; the plugin does not add them.
+- **Editor** = the quote. Leave the quotation marks off unless the design shows
+  them as part of the copy: **Testimonials → Settings → Quote marks** wraps every
+  quote in typographic “ ” on the front end without storing them.
 - **Excerpt** = optional attribution line under the name (`Brightwater Tools`,
   `Cotton Design`). Leave it empty when the site shows the name only. Bind it
   with the `post_excerpt` dynamic field.
@@ -74,11 +75,23 @@ slider on the site behaves, so these never need a trip into the builder:
 | Transition time | `500` ms | Slide animation duration. |
 | Dots | on | Show pagination dots. |
 | Maximum number of dots | `16` | Above this many testimonials the dots are hidden and only the arrows show. |
+| Quote marks | off | Wrap every quote in typographic “ ” on the front end. |
 
 The plugin reads them in PHP and hands them to a ~1 KB front-end script, which
 adjusts the Swiper instance Oxygen already built for the loop (speed, autoplay,
 `ct-no-dots` on the wrapper). Nothing is duplicated in the element, so the
 builder stays the single source of truth for layout.
+
+**Quote marks** is server-side, because the marks are generated CSS content,
+not something the slider script can add. When it is on, the plugin prints one
+inline rule set that draws `open-quote` / `close-quote` around the quote text of
+anything carrying the `curly-testimonial__quote` class (the shortcode's default
+quote class), so the marks sit inside the paragraph next to the words and stay
+out of the saved content. Ticking it again is all that is needed to undo it —
+the text was never touched — so keep your quotes free of their own marks, or
+you get both. In an Oxygen loop, add `curly-testimonial__quote` as an extra
+class on the blockquote that holds the quote text; with the setting off the
+class does nothing.
 
 ## Caching
 
@@ -99,7 +112,9 @@ a drag (it calls LiteSpeed's `purge_all()` itself).
 ## Oxygen 6 loop (the usual integration)
 
 1. **Build the card once** as a reusable Component (e.g. "Testimonial Card"):
-   quote text bound to *Post Content*, name bound to *Post Title*.
+   quote text bound to *Post Content*, name bound to *Post Title*. Give the
+   blockquote holding the quote the `curly-testimonial__quote` class if
+   **Quote marks** is on (see Display settings).
 2. Add a **Post Loop** element to the page.
 3. Query → **Text** mode:
    ```
@@ -179,5 +194,5 @@ Release; installed sites see the update through plugin-update-checker.
 
 ## Uninstall
 
-Non-destructive by design: testimonials, groups and meta stay in the database
-so re-installing restores everything. No options are stored.
+Non-destructive by design: testimonials, groups, meta and the display settings
+option stay in the database so re-installing restores everything.
